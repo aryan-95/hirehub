@@ -1,0 +1,44 @@
+x-service-env: &service-env
+  DATABASE_URL: postgresql+psycopg://hirehub:hirehub@postgres:5432/hirehub
+  REDIS_URL: redis://redis:6379/0
+  JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+  LOG_LEVEL: INFO
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: hirehub, POSTGRES_PASSWORD: hirehub, POSTGRES_DB: hirehub }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U hirehub"], interval: 5s, timeout: 3s, retries: 10 }
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+
+  auth:
+    build: { context: ., dockerfile: services/auth/Dockerfile }
+    environment: *service-env
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+  jobs:
+    build: { context: ., dockerfile: services/jobs/Dockerfile }
+    environment: *service-env
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+  applications:
+    build: { context: ., dockerfile: services/applications/Dockerfile }
+    environment: { <<: *service-env, JOBS_URL: "http://jobs:8000" }
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy }, jobs: { condition: service_started } }
+
+  notifications:
+    build: { context: ., dockerfile: services/notifications/Dockerfile }
+    environment: { <<: *service-env, EMAIL_BACKEND: log }
+    depends_on: { redis: { condition: service_healthy } }
+
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [auth, jobs, applications]
+
+volumes:
+  pgdata:

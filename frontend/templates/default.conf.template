@@ -1,0 +1,25 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    resolver ${DNS_RESOLVER} valid=10s ipv6=off;
+
+    location / { try_files $uri /index.html; }
+
+    # Local docker-compose only. On EKS the ALB Ingress routes /api/* straight to each Service.
+    # Variables in proxy_pass => nginx starts even if an upstream is absent (e.g. on Kubernetes).
+    location /api/auth/         { set $u http://${AUTH_UPSTREAM};          proxy_pass $u; include /etc/nginx/proxy_params; }
+    location /api/jobs          { set $u http://${JOBS_UPSTREAM};          proxy_pass $u; include /etc/nginx/proxy_params; }
+    location /api/applications  { set $u http://${APPLICATIONS_UPSTREAM};  proxy_pass $u; include /etc/nginx/proxy_params; }
+
+    # anything else under /api or /internal is not a page: 404 instead of index.html
+    location /api/      { return 404; }
+    location /internal/ { return 404; }
+
+    location = /health { access_log off; default_type text/plain; return 200 'ok'; }
+}
