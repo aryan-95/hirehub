@@ -22,7 +22,7 @@ HireHub follows a microservices-based architecture. Candidates and recruiters us
 
 ### Application Architecture
 
-
+```mermaid
 flowchart LR
     U["Candidates / Recruiters"]
 
@@ -67,11 +67,11 @@ flowchart LR
     class FE,N frontend
     class AUTH,JOBS,APPS,NOTIFY backend
     class DB,R database
-
+```
 
 ### AWS Deployment Architecture
 
-
+```mermaid
 flowchart LR
     DEV["Developer"] --> GH["GitHub"]
     GH --> CI["CI/CD Pipeline"]
@@ -108,7 +108,7 @@ flowchart LR
     JOBS <--> REDIS
     APPS <--> REDIS
     REDIS --> NOTIFY
-
+```
 
 *The AWS diagram represents the intended deployment architecture; verify which components are currently deployed.*
 
@@ -195,11 +195,21 @@ Check the Terraform plan and AWS costs before creating resources. Deployment com
 - Restrict access to internal service endpoints.
 - Review IAM permissions and AWS network access.
 
-candidate 
+## Demo Login Credentials
 
-tripti.aws@gmail.com
-Tripti@1234
+The seed script creates demo candidate and recruiter accounts.
 
-aryan.95@gmail.com
-Aryan@12345
-hiring
+| Role | Email | Password |
+|---|---|---|
+| Candidate | `aryan@candidate.dev` | `Password123!` |
+|Recruiter / Hiring| `twinkle.23@gmail.com` | `12345678` |
+| Recruiter / Hiring | `priya@techcorp.dev` | `Password123!` |
+
+To create the demo accounts locally:
+
+```powershell
+pip install httpx
+python scripts/seed.py http://localhost:8081
+```
+
+The script also creates additional candidate and recruiter demo accounts. These credentials are for local testing only.
