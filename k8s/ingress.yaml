@@ -8,7 +8,7 @@ metadata:
     alb.ingress.kubernetes.io/target-type: ip
 
     # Replace with your current public IP followed by /32.
-    alb.ingress.kubernetes.io/inbound-cidrs: "103.72.6.94/32"
+    alb.ingress.kubernetes.io/inbound-cidrs: "0.0.0.0/0"
 
     alb.ingress.kubernetes.io/healthcheck-path: /
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
