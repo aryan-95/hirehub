@@ -201,9 +201,9 @@ The seed script creates demo candidate and recruiter accounts.
 
 | Role | Email | Password |
 |---|---|---|
-| Candidate | `aryan@candidate.dev` | `Password123!` |
+| Candidate | `tripti.aws@gmail.com` | `Password@1234` |
 |Recruiter / Hiring| `twinkle.23@gmail.com` | `12345678` |
-| Recruiter / Hiring | `priya@techcorp.dev` | `Password123!` |
+| Recruiter / Hiring | `aryan.95@gmail.com` | `Aryan@12345` |
 
 To create the demo accounts locally:
 
