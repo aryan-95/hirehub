@@ -58,3 +58,28 @@ and can explain in an interview, and fill in real numbers from your own measurem
 ## What a strong README/portfolio page for this project shows
 Architecture diagram - CI/CD diagram - a Grafana screenshot during a load test - the Terraform module tree -
 cost per month for dev - a "failure drill" write-up. Evidence beats buzzwords.
+
+
+
+
+(.venv) aryan@ubuntu:~/hirehub/terraform/eks$ terraform output vpc_id
+"vpc-0f50fcefda15eda76"
+(.venv) aryan@ubuntu:~/hirehub/terraform/eks$ terraform output public_subnet_ids
+[
+  "subnet-0c765f57837d5b220",
+  "subnet-0afa85742d69ac0c1",
+]
+(.venv) aryan@ubuntu:~/hirehub/terraform/eks$ echo 'module.eks.node_security_group_id' | terraform console
+"sg-08ed18ec8f9b2cae5"
+(.venv) aryan@ubuntu:~/hirehub/terraform/eks$ aws ec2 describe-subnets \
+  --region ap-south-1 \
+  --filters "Name=vpc-id,Values=vpc-0f50fcefda15eda76" \
+  --query 'Subnets[].[SubnetId,CidrBlock,AvailabilityZone]' \
+  --output table
+------------------------------------------------------------
+|                      DescribeSubnets                     |
++--------------------------+---------------+---------------+
+|  subnet-0afa85742d69ac0c1|  10.0.2.0/24  |  ap-south-1b  |
+|  subnet-0c765f57837d5b220|  10.0.1.0/24  |  ap-south-1a  |
++--------------------------+---------------+---------------+
+(.venv) aryan@ubuntu:~/hirehub/terraform/eks$ 

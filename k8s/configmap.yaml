@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hirehub-config
+  namespace: hirehub
+data:
+  ENV: "production"
+  AUTO_MIGRATE: "false"
+  REDIS_URL: "redis://redis:6379/0"
+  JOBS_URL: "http://jobs:8000"
+  EMAIL_BACKEND: "log"
+  LOG_LEVEL: "INFO"

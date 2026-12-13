@@ -135,3 +135,17 @@ Docker builds use the **repo root as context**: `docker build -f services/jobs/D
 ## Known limitations (intentional - keep the app simple, put effort into the platform)
 In-process `create_all` instead of Alembic; no email verification / refresh tokens; no resume file upload;
 Redis Stream has no dead-letter queue. These are good extension points (see the roadmap).
+
+
+
+
+
+
+candidate 
+
+tripti.aws@gmail.com
+Tripti@1234
+
+aryan.95@gmail.com
+Aryan@12345
+hiring

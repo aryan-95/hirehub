@@ -1,0 +1,96 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rds-bootstrap
+  namespace: hirehub
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: bootstrap
+          image: 196253396964.dkr.ecr.ap-south-1.amazonaws.com/hirehub/auth:v1
+
+          command:
+            - python
+            - -c
+            - |
+              import os
+              import psycopg
+              from psycopg import sql
+
+              connection = psycopg.connect(
+                  host="hirehub-dev-postgres.chwe6iwus3ef.ap-south-1.rds.amazonaws.com",
+                  port=5432,
+                  dbname="hirehub",
+                  user=os.environ["MASTER_USERNAME"],
+                  password=os.environ["MASTER_PASSWORD"],
+                  sslmode="verify-full",
+                  sslrootcert="/etc/rds-certs/rds-ca-bundle.pem",
+              )
+
+              with connection:
+                  with connection.cursor() as cursor:
+                      cursor.execute(
+                          "SELECT 1 FROM pg_roles WHERE rolname = %s",
+                          ("hirehub_app",),
+                      )
+
+                      if cursor.fetchone():
+                          raise RuntimeError(
+                              "Role hirehub_app already exists. "
+                              "Stopping without changing its password."
+                          )
+
+                      cursor.execute(
+                          sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
+                              sql.Identifier("hirehub_app"),
+                              sql.Literal(os.environ["APP_PASSWORD"]),
+                          )
+                      )
+
+                      cursor.execute(
+                          sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                              sql.Identifier("hirehub"),
+                              sql.Identifier("hirehub_app"),
+                          )
+                      )
+
+                      cursor.execute(
+                          sql.SQL("GRANT USAGE, CREATE ON SCHEMA public TO {}").format(
+                              sql.Identifier("hirehub_app"),
+                          )
+                      )
+
+              print("HireHub database user created successfully.")
+
+          env:
+            - name: MASTER_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: rds-bootstrap
+                  key: username
+
+            - name: MASTER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rds-bootstrap
+                  key: password
+
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hirehub-db
+                  key: password
+
+          volumeMounts:
+            - name: rds-ca
+              mountPath: /etc/rds-certs
+              readOnly: true
+
+      volumes:
+        - name: rds-ca
+          configMap:
+            name: rds-ca
